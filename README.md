@@ -8,7 +8,7 @@ It lets an agent query the eight RateCanon index sites — DevPrice, GPUPrice,
 MCPTool, RAGPrice, LLMPrice, SearchAPI, Embedding and ImageGen — through five
 tools, without fetching whole `data.json` files.
 
-Python 3 standard library only: no packages to install. Transport is MCP over
+Python 3.10+ standard library only: no dependencies to install. Transport is MCP over
 stdio (newline-delimited JSON-RPC 2.0). All timestamps are UTC.
 
 ## Upstream API
@@ -41,14 +41,36 @@ Site keys: `dev`, `gpu`, `mcp`, `rag`, `llm`, `searchapi`, `embedding`,
 `imagegen`. MCP categories: `search`, `browser`, `dev`, `work`, `cloud`,
 `ai`, `data`, `saas`.
 
-## Run
+## Quick Start
+
+### Run with uvx (no clone, no install)
 
 ```sh
+uvx --from git+https://github.com/gtwangi/pricing-index-mcp.git pricing-index-mcp
+```
+
+### Install with pip
+
+```sh
+pip install git+https://github.com/gtwangi/pricing-index-mcp.git
+pricing-index-mcp
+```
+
+### Run from a checkout
+
+The legacy script entry point still works from a git clone:
+
+```sh
+git clone https://github.com/gtwangi/pricing-index-mcp.git
+cd pricing-index-mcp
 python3 server.py
 ```
 
 The server reads JSON-RPC requests on stdin and writes responses on stdout.
-Smoke test against the live API:
+
+### Smoke test
+
+Runs the smoke test against the live API:
 
 ```sh
 python3 test_smoke.py
@@ -56,7 +78,53 @@ python3 test_smoke.py
 
 ## Client configuration
 
-Example for an MCP client that launches stdio servers:
+### Claude Desktop
+
+Add this to `claude_desktop_config.json` (macOS:
+`~/Library/Application Support/Claude/claude_desktop_config.json`, Windows:
+`%APPDATA%\Claude\claude_desktop_config.json`), then restart Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "pricing-index": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/gtwangi/pricing-index-mcp.git",
+        "pricing-index-mcp"
+      ],
+      "env": {
+        "PRICING_INDEX_BASE_URL": "https://dev-pricing-index.pages.dev",
+        "PRICING_INDEX_CACHE_TTL": "300",
+        "PRICING_INDEX_TIMEOUT": "20"
+      }
+    }
+  }
+}
+```
+
+### Cursor
+
+Add the same `mcpServers` block to `~/.cursor/mcp.json` (global) or
+`.cursor/mcp.json` (project):
+
+```json
+{
+  "mcpServers": {
+    "pricing-index": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/gtwangi/pricing-index-mcp.git",
+        "pricing-index-mcp"
+      ]
+    }
+  }
+}
+```
+
+### From a local checkout
 
 ```json
 {

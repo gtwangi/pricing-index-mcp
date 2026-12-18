@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pricing-index-mcp"
+version = "0.1.0"
+description = "Read-only MCP server for the RateCanon AI & Dev Pricing Index Data API (the canonical rate index for AI agents)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "gtwangi" }]
+keywords = ["mcp", "model-context-protocol", "pricing", "rate-index", "ai-agents", "ratecanon"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/gtwangi/pricing-index-mcp"
+Repository = "https://github.com/gtwangi/pricing-index-mcp"
+
+[project.scripts]
+pricing-index-mcp = "pricing_index_mcp.server:main"
+
+[tool.setuptools]
+packages = ["pricing_index_mcp"]
