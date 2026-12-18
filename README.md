@@ -1,10 +1,10 @@
-# pricing-index-mcp — PriceLayer
+# pricing-index-mcp — RateCanon
 
-**PriceLayer — the pricing layer for AI agents.**
+**RateCanon — the canonical rate index for AI agents.**
 
 A standalone, read-only [MCP](https://modelcontextprotocol.io) server for the
-PriceLayer AI & Dev Pricing Index unified Data API v1 (`schema_version: 1.2.0`).
-It lets an agent query the eight PriceLayer index sites — DevPrice, GPUPrice,
+RateCanon AI & Dev Pricing Index unified Data API v1 (`schema_version: 1.2.0`).
+It lets an agent query the eight RateCanon index sites — DevPrice, GPUPrice,
 MCPTool, RAGPrice, LLMPrice, SearchAPI, Embedding and ImageGen — through five
 tools, without fetching whole `data.json` files.
 
@@ -13,7 +13,7 @@ stdio (newline-delimited JSON-RPC 2.0). All timestamps are UTC.
 
 ## Upstream API
 
-Served identically on every PriceLayer index host; the hub is the default base URL.
+Served identically on every RateCanon index host; the hub is the default base URL.
 
 | Endpoint | Contents |
 | --- | --- |
@@ -105,5 +105,5 @@ Example for an MCP client that launches stdio servers:
   `structuredContent` with the same payload.
 - Data license: CC BY 4.0, per the upstream documents. Cite `source_url` and
   `last_checked_at` when quoting prices.
-- Brand: part of **PriceLayer** — the pricing layer for AI agents
+- Brand: part of **RateCanon** — the canonical rate index for AI agents
   (https://dev-pricing-index.pages.dev/).
