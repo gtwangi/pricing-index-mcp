@@ -29,13 +29,18 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from . import __version__
+
 BASE_URL = os.environ.get(
     "PRICING_INDEX_BASE_URL", "https://dev-pricing-index.pages.dev"
 ).rstrip("/")
 CACHE_TTL = float(os.environ.get("PRICING_INDEX_CACHE_TTL", "300"))
 TIMEOUT = float(os.environ.get("PRICING_INDEX_TIMEOUT", "20"))
-USER_AGENT = "pricing-index-mcp/0.1 (+read-only; schema 1.2.0)"
-SERVER_INFO = {"name": "pricing-index-mcp", "version": "0.1.0"}
+USER_AGENT = (
+    f"pricing-index-mcp/{__version__} "
+    "(+https://github.com/gtwangi/pricing-index-mcp)"
+)
+SERVER_INFO = {"name": "pricing-index-mcp", "version": __version__}
 DEFAULT_PROTOCOL = "2025-06-18"
 SUPPORTED_PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05")
 CANONICAL_ID_RE = re.compile(r"^[a-z0-9-]+/[a-z0-9-]+/[a-z0-9.-]+$")

@@ -8,21 +8,35 @@ the API host. Exit code 0 means every check passed.
 
 from __future__ import annotations
 
+import http.server
 import json
+import os
+import re
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
+import pricing_index_mcp
+
 SERVER = Path(__file__).with_name("server.py")
+EXPECTED_USER_AGENT = (
+    f"pricing-index-mcp/{pricing_index_mcp.__version__} "
+    "(+https://github.com/gtwangi/pricing-index-mcp)"
+)
 
 
 class Client:
-    def __init__(self) -> None:
+    def __init__(self, env: dict | None = None) -> None:
+        child_env = os.environ.copy()
+        if env:
+            child_env.update(env)
         self.proc = subprocess.Popen(
             [sys.executable, str(SERVER)],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             text=True,
+            env=child_env,
         )
         self.next_id = 0
 
@@ -75,7 +89,79 @@ def check(condition: bool, label: str) -> None:
         raise AssertionError(label)
 
 
+def check_user_agent() -> None:
+    """Verify upstream HTTP requests carry the static, version-only User-Agent."""
+    captured: list[tuple[str, str | None]] = []
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self) -> None:  # noqa: N802
+            captured.append((self.path, self.headers.get("User-Agent")))
+            body = json.dumps(
+                {
+                    "schema_version": "1.2.0",
+                    "generated_at": "2026-01-01T00:00:00Z",
+                    "last_checked_at": "2026-01-01T00:00:00Z",
+                    "site_count": 0,
+                    "sites": [],
+                    "site_summaries": {},
+                    "canonical_index": {},
+                }
+            ).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, format: str, *args: object) -> None:  # noqa: A002
+            pass
+
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    port = httpd.server_address[1]
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        client = Client(
+            env={
+                "PRICING_INDEX_BASE_URL": f"http://127.0.0.1:{port}",
+                "PRICING_INDEX_CACHE_TTL": "0",
+            }
+        )
+        try:
+            client.call(
+                "initialize",
+                {
+                    "protocolVersion": "2025-06-18",
+                    "capabilities": {},
+                    "clientInfo": {"name": "smoke-test", "version": "0.1.0"},
+                },
+            )
+            client.notify("notifications/initialized")
+            client.tool("list_sites", {})
+        finally:
+            client.close()
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+
+    check(len(captured) >= 1, "upstream HTTP request observed for User-Agent check")
+    for path, agent in captured:
+        check(
+            agent == EXPECTED_USER_AGENT,
+            f"upstream User-Agent is {EXPECTED_USER_AGENT!r} for {path}",
+        )
+    pyproject = Path(__file__).with_name("pyproject.toml").read_text(
+        encoding="utf-8"
+    )
+    match = re.search(r'^version = "([^"]+)"', pyproject, re.MULTILINE)
+    check(
+        match is not None
+        and match.group(1) == pricing_index_mcp.__version__,
+        "User-Agent version matches the package version in pyproject.toml",
+    )
+
+
 def main() -> int:
+    check_user_agent()
     client = Client()
     try:
         init = client.call(
