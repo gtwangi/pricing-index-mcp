@@ -157,7 +157,11 @@ Add the same `mcpServers` block to `~/.cursor/mcp.json` (global) or
   fetch answers every search; `get_item` fetches the single-item document for
   full data rows.
 - HTTP uses `urllib` with an explicit timeout; upstream failures are returned
-  as MCP tool errors (`isError: true`) with the failing URL and status.
+  as MCP tool errors (`isError: true`) with the failing URL and status. Every
+  upstream request sends the static header
+  `User-Agent: pricing-index-mcp/<version> (+https://github.com/gtwangi/pricing-index-mcp)`,
+  where `<version>` is the package version. It carries no user identifier,
+  no telemetry payload and no opt-in tracking.
 - The index hosts answer unknown paths with HTTP 200 and an HTML SPA
   fallback instead of a JSON 404. The server detects that (non-JSON
   Content-Type or an HTML body) and reports `item not found: <canonical_id>`
