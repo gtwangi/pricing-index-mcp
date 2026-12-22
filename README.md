@@ -11,6 +11,12 @@ tools, without fetching whole `data.json` files.
 Python 3.10+ standard library only: no dependencies to install. Transport is MCP over
 stdio (newline-delimited JSON-RPC 2.0). All timestamps are UTC.
 
+## Glama listing
+
+[![gtwangi/pricing-index-mcp MCP server](https://glama.ai/mcp/servers/gtwangi/pricing-index-mcp/badges/score.svg)](https://glama.ai/mcp/servers/gtwangi/pricing-index-mcp)
+
+Browse the server's tools and quality score on Glama, or test it online with the [Glama MCP Inspector](https://glama.ai/mcp/inspector).
+
 ## Upstream API
 
 Served identically on every RateCanon index host; the hub is the default base URL.
