@@ -53,10 +53,10 @@ class ApiError(Exception):
 
 
 class ApiNotFoundError(ApiError):
-    """Raised when the upstream host serves its HTML SPA fallback.
+    """Raised when the upstream host reports that a document does not exist.
 
-    The index hosts answer unknown paths with HTTP 200 and an HTML page
-    instead of a JSON 404, so a non-JSON response means the requested
+    The index hosts answer unknown paths either with HTTP 404 or with HTTP
+    200 and an HTML SPA page instead of a JSON body; both mean the requested
     document does not exist. Callers translate this into a domain-level
     message (for example "item not found"); other endpoints surface it
     as a missing-document error, never as an item error.
@@ -78,6 +78,11 @@ def fetch_json(path: str) -> object:
             content_type = response.headers.get_content_type()
             payload = response.read()
     except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            raise ApiNotFoundError(
+                f"GET {url} failed with HTTP 404; the requested document "
+                "does not exist"
+            ) from exc
         raise ApiError(f"GET {url} failed with HTTP {exc.code}") from exc
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
         raise ApiError(f"GET {url} failed: {exc}") from exc

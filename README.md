@@ -76,11 +76,14 @@ The server reads JSON-RPC requests on stdin and writes responses on stdout.
 
 ### Smoke test
 
-Runs the smoke test against the live API:
+`test_smoke.py` runs the offline unit tests (`test_unit.py`, a local stub
+server) first, then checks the server against the live API:
 
 ```sh
 python3 test_smoke.py
 ```
+
+Run the offline unit tests alone with `python3 test_unit.py`.
 
 ## Client configuration
 
@@ -168,10 +171,11 @@ Add the same `mcpServers` block to `~/.cursor/mcp.json` (global) or
   `User-Agent: pricing-index-mcp/<version> (+https://github.com/gtwangi/pricing-index-mcp)`,
   where `<version>` is the package version. It carries no user identifier,
   no telemetry payload and no opt-in tracking.
-- The index hosts answer unknown paths with HTTP 200 and an HTML SPA
-  fallback instead of a JSON 404. The server detects that (non-JSON
-  Content-Type or an HTML body) and reports `item not found: <canonical_id>`
-  from `get_item`, rather than an invalid-JSON error.
+- The index hosts answer unknown paths with HTTP 404, or with HTTP 200 and
+  an HTML SPA fallback instead of a JSON body. The server treats both as a
+  missing document (non-JSON Content-Type or an HTML body) and reports
+  `item not found: <canonical_id>` from `get_item`, rather than an invalid-JSON
+  or bare HTTP status error.
 - `canonical_id` is validated against
   `^[a-z0-9-]+/[a-z0-9-]+/[a-z0-9.-]+$` before any request, which also
   blocks path traversal. `include_evidence` accepts only a boolean or the

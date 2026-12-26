@@ -15,6 +15,7 @@ import re
 import subprocess
 import sys
 import threading
+import unittest
 from pathlib import Path
 
 import pricing_index_mcp
@@ -160,8 +161,19 @@ def check_user_agent() -> None:
     )
 
 
+def check_offline_unit_tests() -> None:
+    """Run the offline unit tests (test_unit.py) against a local stub server."""
+    suite = unittest.defaultTestLoader.loadTestsFromName("test_unit")
+    result = unittest.TextTestRunner(verbosity=1).run(suite)
+    check(
+        result.wasSuccessful() and result.testsRun > 0,
+        f"offline unit tests pass ({result.testsRun} tests)",
+    )
+
+
 def main() -> int:
     check_user_agent()
+    check_offline_unit_tests()
     client = Client()
     try:
         init = client.call(
@@ -278,13 +290,15 @@ def main() -> int:
             "supported protocolVersion is echoed",
         )
 
-        # --- missing item: HTML SPA fallback becomes "item not found" ---
+        # --- missing item: HTTP 404 or HTML SPA fallback becomes "item not found" ---
         missing = client.tool_error(
             "get_item",
             {"canonical_id": "embedding/openai/no-such-item-xyz"},
         )
         check(
-            "item not found" in missing and "invalid JSON" not in missing,
+            "item not found" in missing
+            and "HTTP 404" not in missing
+            and "invalid JSON" not in missing,
             f"missing canonical_id reports item not found: {missing}",
         )
 
